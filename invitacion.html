@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Quieres ser mi San Valentín?</title>
+    <!-- Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes de Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            overflow-x: hidden; 
+            margin: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .polaroid { transition: transform 0.5s ease; }
+        .polaroid:hover { transform: rotate(0deg); }
+        
+        .animate-pulse-slow { 
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; 
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+        
+        .heart-bg { 
+            position: fixed; 
+            pointer-events: none; 
+            opacity: 0.2; 
+            z-index: 0; 
+            user-select: none;
+        }
+        .font-romance { font-family: 'Dancing Script', cursive; }
+        
+        /* Transiciones suaves entre pasos */
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-rose-50 text-gray-800">
+
+    <!-- Contenedor para corazones flotantes de fondo -->
+    <div id="heart-container"></div>
+
+    <main class="relative z-10 min-h-screen flex flex-col items-center justify-center p-6 text-center">
+        
+        <!-- PASO 0: Pantalla de Bienvenida con Foto y Contador -->
+        <div id="step-0" class="w-full max-w-md flex flex-col items-center fade-in">
+            <div class="polaroid relative mb-10 transform -rotate-2 bg-white p-3 pb-16 shadow-2xl rounded-sm border w-full max-w-[300px]">
+                <div class="bg-gray-100 aspect-[4/5] overflow-hidden rounded-sm">
+                    <img src="https://i.postimg.cc/VdnT5Qd1/prueba-diego.png" alt="[Imagen de nosotros]" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/300x400?text=Nuestra+Foto'">
+                </div>
+                <p class="absolute bottom-4 left-0 w-full font-serif italic text-2xl text-gray-700">¿A dónde vamos? </p>
+                <div class="absolute -top-4 left-1/2 -translate-x-1/2 w-20 h-8 bg-white/60 backdrop-blur-sm rotate-2 border border-white/50"></div>
+            </div>
+
+            <!-- Contador de tiempo para el 14 de febrero -->
+            <div class="mb-10 grid grid-cols-4 gap-2 w-full">
+                <div class="bg-white/80 p-2 rounded-xl border border-rose-100 shadow-sm">
+                    <div id="days" class="text-xl font-black text-rose-500 font-mono">00</div>
+                    <div class="text-[9px] uppercase font-bold text-rose-300">Días</div>
+                </div>
+                <div class="bg-white/80 p-2 rounded-xl border border-rose-100 shadow-sm">
+                    <div id="hours" class="text-xl font-black text-rose-500 font-mono">00</div>
+                    <div class="text-[9px] uppercase font-bold text-rose-300">Hrs</div>
+                </div>
+                <div class="bg-white/80 p-2 rounded-xl border border-rose-100 shadow-sm">
+                    <div id="minutes" class="text-xl font-black text-rose-500 font-mono">00</div>
+                    <div class="text-[9px] uppercase font-bold text-rose-300">Min</div>
+                </div>
+                <div class="bg-white/80 p-2 rounded-xl border border-rose-100 shadow-sm">
+                    <div id="seconds" class="text-xl font-black text-rose-500 font-mono">00</div>
+                    <div class="text-[9px] uppercase font-bold text-rose-300">Seg</div>
+                </div>
+            </div>
+
+            <button onclick="changeStep(1)" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-black py-4 rounded-2xl shadow-lg flex items-center justify-center gap-3 text-lg transition-transform active:scale-95">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="m5 3 14 9-14 9V3z"/></svg>
+                ABRIR INVITACIÓN
+            </button>
+        </div>
+
+        <!-- PASO 1: La Pregunta Interactiva -->
+        <div id="step-1" class="hidden w-full max-w-md flex flex-col items-center fade-in">
+            <img src="https://media.tenor.com/K2s4F_3A6CwAAAAi/bubu-dudu-sseeyall.gif" alt="[Imagen de oso tierno]" class="h-40 mb-6">
+            <h1 class="text-3xl font-black text-rose-600 mb-10 leading-tight">¿Quieres ser mi San Valentín?</h1>
+            
+            <div id="buttons-container" class="flex flex-col gap-6 w-full items-center">
+                <button id="btn-yes" onclick="changeStep(2)" class="w-full max-w-[280px] bg-green-500 text-white font-black py-4 rounded-2xl shadow-xl z-50 transition-all">
+                    ¡SÍ, ACEPTO! 😍
+                </button>
+                <button id="btn-no" onclick="handleNo()" class="bg-white text-gray-400 font-bold py-3 px-6 rounded-xl shadow-md border border-gray-100 transition-all">
+                    No
+                </button>
+            </div>
+        </div>
+
+        <!-- PASO 2: Confirmación Final con Detalles -->
+        <div id="step-2" class="hidden w-full max-w-md bg-white p-6 rounded-[2.5rem] shadow-2xl border-t-8 border-rose-500 relative fade-in">
+            <img src="https://media.tenor.com/gUiu1zyxfzYAAAAi/bear-kiss-bear-kisses.gif" alt="[Imagen de beso]" class="h-32 mx-auto mb-4">
+            
+            <h2 class="text-2xl font-black text-rose-600 mb-2 uppercase">¡Sabía que dirías que sí!</h2>
+            
+            <!-- Mensaje Especial Personalizado -->
+            <div class="bg-rose-50/50 p-4 rounded-2xl mb-6 border border-dashed border-rose-200">
+                <p class="text-gray-700 leading-relaxed font-medium italic">
+                    "No hay regalo más grande que compartir mi vida contigo. Gracias por ser mi lugar seguro, mi alegría diaria y el amor de mi vida. Hagamos que este San Valentín sea inolvidable."
+                </p>
+            </div>
+            
+            <div class="space-y-3 max-w-[280px] mx-auto text-left mb-6">
+                <!-- Lugar de la Cita -->
+                <div class="flex items-center gap-4 bg-rose-50 p-3 rounded-xl border border-rose-100">
+                    <div class="bg-white p-2 rounded-lg text-rose-500 shadow-sm">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-rose-300 uppercase">Lugar</p>
+                        <p class="font-bold text-gray-800 text-sm">Nuestro hogar 🏠</p>
+                    </div>
+                </div>
+
+                <!-- Fecha de la Cita -->
+                <div class="flex items-center gap-4 bg-rose-50 p-3 rounded-xl border border-rose-100">
+                    <div class="bg-white p-2 rounded-lg text-rose-500 shadow-sm">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-rose-300 uppercase">Fecha</p>
+                        <p class="font-bold text-gray-800 text-sm">Viernes, 14 de Feb</p>
+                    </div>
+                </div>
+
+                <!-- Hora de la Cita -->
+                <div class="flex items-center gap-4 bg-rose-50 p-3 rounded-xl border border-rose-100">
+                    <div class="bg-white p-2 rounded-lg text-rose-500 shadow-sm">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-rose-300 uppercase">Hora</p>
+                        <p class="font-bold text-gray-800 text-sm">21:00 Horas</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="font-romance text-5xl text-rose-500 animate-pulse-slow">Te amo ❤️</p>
+            
+            <button onclick="changeStep(0)" class="mt-8 text-gray-300 hover:text-rose-400 text-[10px] uppercase font-bold tracking-widest flex items-center justify-center gap-2 w-full transition-colors">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Reiniciar
+            </button>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * Lógica del contador de cuenta regresiva
+         */
+        function updateTimer() {
+            const now = new Date();
+            // Configura la fecha objetivo: 14 de Febrero a las 21:00
+            let target = new Date(now.getFullYear(), 1, 13, 21, 0, 0);
+            
+            // Si la fecha ya pasó este año, apunta al próximo año
+            if (now > target) {
+                target = new Date(now.getFullYear() + 1, 1, 13, 21, 0, 0);
+            }
+            
+            const diff = target - now;
+            
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((diff / 1000 / 60) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('days').innerText = String(d).padStart(2, '0');
+            document.getElementById('hours').innerText = String(h).padStart(2, '0');
+            document.getElementById('minutes').innerText = String(m).padStart(2, '0');
+            document.getElementById('seconds').innerText = String(s).padStart(2, '0');
+        }
+        
+        // Actualizar cada segundo
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        /**
+         * Control de navegación entre pantallas
+         */
+        function changeStep(stepNumber) {
+            document.getElementById('step-0').classList.add('hidden');
+            document.getElementById('step-1').classList.add('hidden');
+            document.getElementById('step-2').classList.add('hidden');
+            
+            const nextStep = document.getElementById(`step-${stepNumber}`);
+            nextStep.classList.remove('hidden');
+            
+            // Si volvemos al inicio, reseteamos el estado del botón "No"
+            if (stepNumber === 0) {
+                noCount = 0;
+                yesFontSize = 18;
+                const btnNo = document.getElementById('btn-no');
+                btnNo.style = "";
+                btnNo.innerText = "No";
+                document.getElementById('btn-yes').style.fontSize = "18px";
+            }
+        }
+
+        /**
+         * Lógica para el botón interactivo "No" que huye
+         */
+        let noCount = 0;
+        let yesFontSize = 18;
+        const noPhrases = [
+            "No", 
+            "¿Segura?", 
+            "Piénsalo bien...", 
+            "¡Mira la foto!", 
+            "¡Di que sí!", 
+            "🥺", 
+            "💔",
+            "No acepto un no"
+        ];
+
+        function handleNo() {
+            noCount++;
+            // El botón "Sí" crece con cada intento de decir "No"
+            yesFontSize = Math.min(yesFontSize * 1.4, 120);
+            
+            const btnYes = document.getElementById('btn-yes');
+            const btnNo = document.getElementById('btn-no');
+            
+            btnYes.style.fontSize = `${yesFontSize}px`;
+            btnNo.innerText = noPhrases[Math.min(noCount, noPhrases.length - 1)];
+            
+            // El botón "No" se mueve a una posición aleatoria en pantalla
+            const x = Math.random() * 70 + 15; // Mantener dentro del 15% - 85% de la pantalla
+            const y = Math.random() * 70 + 15;
+            
+            btnNo.style.position = 'fixed';
+            btnNo.style.top = `${y}%`;
+            btnNo.style.left = `${x}%`;
+            btnNo.style.transform = `translate(-50%, -50%) scale(${Math.max(0.5, 1 - noCount * 0.1)})`;
+            btnNo.style.zIndex = "100";
+        }
+
+        /**
+         * Decoración de fondo: Corazones aleatorios
+         */
+        const heartContainer = document.getElementById('heart-container');
+        for (let i = 0; i < 20; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'heart-bg';
+            heart.innerText = '❤️';
+            heart.style.top = Math.random() * 100 + '%';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            // Animación de flotación suave
+            heart.style.animation = `pulse ${2 + Math.random() * 2}s infinite ease-in-out`;
+            heartContainer.appendChild(heart);
+        }
+    </script>
+</body>
+</html>
